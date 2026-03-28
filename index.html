@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio 313 — Before & After</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C98B96;
+      --gold-light: #e8b4bc;
+      --bg: #0d0910;
+      --bg2: #150c18;
+      --cream: #f5e8ec;
+      --muted: #7a5a64;
+      --border: rgba(201,139,150,0.18);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ── SLIDES ── */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+      padding: 40px;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── PROGRESS ── */
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: var(--gold);
+      transition: width 0.4s ease;
+      z-index: 100;
+    }
+
+    /* ── NAV DOTS ── */
+    .dots {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 100;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .dot.active { background: var(--gold); transform: scale(1.3); }
+
+    /* ── ARROWS ── */
+    .arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(201,139,150,0.1);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      width: 48px; height: 48px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      font-size: 22px;
+      z-index: 100;
+      transition: all 0.3s;
+    }
+    .arrow:hover { background: rgba(201,139,150,0.25); }
+    .arrow.left { left: 16px; }
+    .arrow.right { right: 16px; }
+
+    /* ── SLIDE 1: TITLE ── */
+    .slide-title {
+      text-align: center;
+    }
+    .slide-title .studio-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 88px;
+      font-weight: 300;
+      letter-spacing: 4px;
+      line-height: 1;
+    }
+    .slide-title .studio-name span { color: var(--gold); font-style: italic; }
+    .slide-title .tagline {
+      font-size: 13px;
+      letter-spacing: 6px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-top: 20px;
+    }
+    .slide-title .subtitle {
+      font-size: 16px;
+      color: var(--muted);
+      margin-top: 32px;
+      line-height: 1.8;
+      max-width: 480px;
+    }
+    .gold-line {
+      width: 60px; height: 1px;
+      background: var(--gold);
+      margin: 24px auto;
+    }
+
+    /* ── COMPARISON LAYOUT ── */
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      width: 100%;
+      max-width: 1200px;
+      margin-top: 24px;
+    }
+    .compare-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .col-label {
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      display: inline-block;
+      width: fit-content;
+    }
+    .col-label.before {
+      color: var(--muted);
+      border: 1px solid rgba(122,111,94,0.3);
+    }
+    .col-label.after {
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      background: rgba(201,139,150,0.08);
+    }
+    .compare-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+    .compare-box.before {
+      opacity: 0.65;
+      border-color: rgba(122,111,94,0.2);
+    }
+    .compare-box.after {
+      border-color: var(--gold);
+      box-shadow: 0 0 40px rgba(201,139,150,0.06);
+    }
+
+    /* ── SLIDE HEADING ── */
+    .slide-eyebrow {
+      font-size: 10px;
+      letter-spacing: 5px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .slide-eyebrow::before {
+      content: '';
+      display: block;
+      width: 32px; height: 1px;
+      background: var(--gold);
+    }
+    .slide-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(28px, 3.5vw, 48px);
+      font-weight: 300;
+      margin-bottom: 8px;
+    }
+    .slide-heading em { color: var(--gold); font-style: italic; font-family: 'Pinyon Script', cursive; font-size: 1.2em; }
+    .closing .big-quote em { font-family: 'Pinyon Script', cursive; font-size: 1.1em; }
+
+    /* ── CONTENT BLOCKS ── */
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .feature-list li {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .feature-list li .icon {
+      color: var(--gold);
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 16px;
+    }
+    .feature-list.after li { color: var(--cream); }
+    .feature-list.after li .icon { color: var(--gold); }
+
+    .crossed { text-decoration: line-through; opacity: 0.5; }
+
+    /* ── MOCK NAV ── */
+    .mock-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border: 1px solid var(--border);
+      background: rgba(10,8,7,0.9);
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+    .mock-nav .brand { font-family: 'Cormorant Garamond', serif; font-size: 18px; }
+    .mock-nav .brand span { color: var(--gold); }
+    .mock-nav .links { display: flex; gap: 20px; color: var(--muted); }
+    .mock-nav .cta {
+      background: var(--gold);
+      color: #0d0910;
+      padding: 8px 18px;
+      font-weight: 600;
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    /* ── MOCK CARD ── */
+    .mock-card {
+      background: rgba(21,12,24,0.8);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+    }
+    .mock-card .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .mock-card .card-price { color: var(--gold); font-size: 16px; margin-bottom: 4px; }
+    .mock-card .card-duration { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+    .mock-card .card-btn {
+      display: inline-block;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 7px 16px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* ── MOCK STYLIST ── */
+    .mock-stylist {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: rgba(21,12,24,0.8);
+    }
+    .mock-avatar {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      background: var(--muted);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      color: var(--cream);
+    }
+    .mock-stylist .stylist-info h4 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+    .mock-stylist .stylist-info p { color: var(--muted); font-size: 12px; }
+    .mock-stylist .stylist-btns { margin-left: auto; display: flex; gap: 8px; }
+    .mock-btn-gold {
+      background: var(--gold);
+      color: #0d0910;
+      padding: 8px 14px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .mock-btn-outline {
+      border: 1px solid var(--border);
+      color: var(--cream);
+      padding: 8px 14px;
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* ── GALLERY STRIP ── */
+    .gallery-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
+      height: 100px;
+      overflow: hidden;
+    }
+    .gallery-strip div {
+      background: var(--muted);
+      opacity: 0.3;
+    }
+    .gallery-strip div:nth-child(odd) { background: #3a3028; opacity: 0.6; }
+
+    /* ── LINK DEMOS ── */
+    .link-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      width: 100%;
+      max-width: 900px;
+    }
+    .link-card {
+      border: 1px solid var(--border);
+      padding: 22px 24px;
+      background: var(--bg2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.3s;
+    }
+    .link-card:hover {
+      border-color: var(--gold);
+      background: rgba(201,139,150,0.05);
+    }
+    .link-icon { font-size: 24px; }
+    .link-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; }
+    .link-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .link-badge {
+      font-size: 9px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #4da87c;
+      border: 1px solid rgba(77,168,124,0.3);
+      padding: 3px 8px;
+      width: fit-content;
+    }
+
+    /* ── HEARTFELT CLOSING ── */
+    .closing {
+      text-align: center;
+      max-width: 600px;
+    }
+    .closing .big-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(22px, 3vw, 38px);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.5;
+      color: var(--cream);
+      margin-bottom: 24px;
+    }
+    .closing .big-quote em { color: var(--gold); }
+    .closing .sign {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    /* ── DIFF BADGE ── */
+    .diff-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(201,139,150,0.1);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 6px 16px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+    }
+
+    /* ── TAB PILLS ── */
+    .tab-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-pill {
+      background: var(--gold);
+      color: #0d0910;
+      padding: 8px 16px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .tab-pill.inactive {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ── WIDE SLIDE ── */
+    .wide-content {
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide.active .animate-1 { animation: fadeUp 0.6s ease 0.1s both; }
+    .slide.active .animate-2 { animation: fadeUp 0.6s ease 0.25s both; }
+    .slide.active .animate-3 { animation: fadeUp 0.6s ease 0.4s both; }
+    .slide.active .animate-4 { animation: fadeUp 0.6s ease 0.55s both; }
+    .slide.active .animate-5 { animation: fadeUp 0.6s ease 0.7s both; }
+
+    /* ── SECTION DIVIDER ── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .text-gold { color: var(--gold); }
+    .text-muted { color: var(--muted); font-size: 13px; }
+    .mt-4 { margin-top: 4px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-16 { margin-top: 16px; }
+
+    /* ── MOBILE ── */
+    @media (max-width: 768px) {
+      body { overflow: hidden; }
+
+      .slide { padding: 60px 18px 72px; overflow-y: auto; justify-content: flex-start; }
+
+      .arrow { width: 38px; height: 38px; font-size: 18px; }
+      .arrow.left { left: 6px; }
+      .arrow.right { right: 6px; }
+
+      .dots { bottom: 16px; gap: 8px; }
+      .dot { width: 6px; height: 6px; }
+
+      /* title slide */
+      .slide-title .studio-name { font-size: clamp(44px,14vw,72px) !important; }
+      .slide-title .tagline { font-size: 11px; letter-spacing: 4px; margin-top: 14px; }
+      .slide-title .subtitle { font-size: 14px; margin-top: 20px; }
+
+      /* headings */
+      .slide-eyebrow { font-size: 9px; margin-bottom: 6px; }
+      .slide-heading { font-size: clamp(22px,6vw,34px); margin-bottom: 6px; }
+
+      /* compare rows → stack */
+      .compare-row { grid-template-columns: 1fr; gap: 16px; margin-top: 12px; }
+      .compare-box { padding: 16px 18px; }
+      .feature-list li { font-size: 12px; }
+      .col-label { font-size: 9px; }
+
+      /* 3-col upgrade grid → 2 col */
+      .animate-3[style*="grid-template-columns:1fr 1fr 1fr"] { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+      [style*="grid-template-columns:1fr 1fr 1fr"] { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+
+      /* link grid → 2 col */
+      .link-grid { grid-template-columns: 1fr 1fr; gap: 10px; max-width: 100%; }
+      .link-card { padding: 14px 16px; gap: 6px; }
+      .link-icon { font-size: 18px; }
+      .link-title { font-size: 15px; }
+      .link-desc { font-size: 11px; }
+      .link-badge { font-size: 8px; }
+
+      /* mock nav → hide links */
+      .mock-nav .links { display: none; }
+      .mock-nav { padding: 12px 16px; }
+
+      /* mock stylist → compact */
+      .mock-stylist { flex-wrap: wrap; gap: 10px; }
+      .stylist-btns { margin-left: 0 !important; }
+
+      /* closing */
+      .closing .big-quote { font-size: clamp(16px,5vw,24px); }
+      .closing { max-width: 100%; padding: 0 8px; }
+      .closing[style*="font-size:clamp(36px"] { font-size: clamp(28px,8vw,48px) !important; }
+    }
+
+    @media (max-width: 420px) {
+      .link-grid { grid-template-columns: 1fr; }
+      .slide { padding: 56px 14px 68px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide active slide-title" id="slide-0">
+  <div class="animate-1">
+    <div class="slide-eyebrow" style="justify-content:center; margin-bottom:16px;">A Website Redesign</div>
+  </div>
+  <div class="animate-2 studio-name" style="font-family:'Cormorant Garamond',serif;font-size:clamp(52px,8vw,96px);font-weight:300;text-align:center;">Studio <span>313</span></div>
+  <div class="animate-3 gold-line"></div>
+  <div class="animate-3" style="font-size:12px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;text-align:center;">Before &amp; After</div>
+  <div class="animate-4 subtitle" style="text-align:center;font-size:15px;color:var(--muted);margin-top:28px;max-width:460px;line-height:1.9;">
+    A heartfelt look at what changed, what stayed true, and how every link now takes you exactly where you need to go.
+  </div>
+  <div class="animate-5" style="margin-top:36px;font-size:11px;color:rgba(122,111,94,0.5);letter-spacing:3px;text-align:center;">CLICK ARROWS OR USE KEYBOARD → TO ADVANCE</div>
+</div>
+
+<!-- SLIDE 2: KEY DIFFERENCES OVERVIEW -->
+<div class="slide" id="slide-1">
+  <div class="wide-content">
+    <div class="slide-eyebrow animate-1">What Changed</div>
+    <div class="slide-heading animate-2">9 Key <em>Upgrades</em></div>
+    <div class="animate-3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:24px;">
+      <div style="border:1px solid var(--border);padding:18px 20px;background:var(--bg2);">
+        <div style="color:var(--gold);font-size:22px;margin-bottom:8px;">①</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;">Full Navigation Bar</div>
+      </div>
+      <div style="border:1px solid var(--border);padding:18px 20px;background:var(--bg2);">
+        <div style="color:var(--gold);font-size:22px;margin-bottom:8px;">②</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;">Stylist Profiles</div>
+      </div>
+      <div style="border:1px solid var(--border);padding:18px 20px;background:var(--bg2);">
+        <div style="color:var(--gold);font-size:22px;margin-bottom:8px;">③</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;">Hair Gallery Carousel</div>
+      </div>
+      <div style="border:1px solid var(--border);padding:18px 20px;background:var(--bg2);">
+        <div style="color:var(--gold);font-size:22px;margin-bottom:8px;">④</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;">Full Services Menu</div>
+      </div>
+      <div style="border:1px solid var(--border);padding:18px 20px;background:var(--bg2);">
+        <div style="color:var(--gold);font-size:22px;margin-bottom:8px;">⑤</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;">Hours &amp; Directions</div>
+      </div>
+      <div style="border:1px solid var(--border);padding:18px 20px;background:var(--bg2);">
+        <div style="color:var(--gold);font-size:22px;margin-bottom:8px;">⑥</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;">Grand Opening Banner</div>
+      </div>
+      <div style="border:1px solid var(--border);padding:18px 20px;background:var(--bg2);">
+        <div style="color:var(--gold);font-size:22px;margin-bottom:8px;">⑦</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;">Every Link Works</div>
+      </div>
+      <div style="border:1px solid var(--border);padding:18px 20px;background:var(--bg2);">
+        <div style="color:var(--gold);font-size:22px;margin-bottom:8px;">⑧</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;">Contact Form</div>
+      </div>
+      <div style="border:1px solid var(--border);padding:18px 20px;background:var(--bg2);">
+        <div style="color:var(--gold);font-size:22px;margin-bottom:8px;">⑨</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:18px;">Cohesive Design</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: NAVIGATION -->
+<div class="slide" id="slide-2">
+  <div class="wide-content">
+    <div class="slide-eyebrow animate-1">Upgrade #1</div>
+    <div class="slide-heading animate-2">The <em>Navigation</em></div>
+    <div class="compare-row animate-3">
+      <div class="compare-col">
+        <span class="col-label before">Before</span>
+        <div class="compare-box before" style="display:flex;align-items:center;justify-content:center;height:80px;">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--muted);">Studio 313</div>
+          <div style="margin-left:auto;color:rgba(122,111,94,0.4);font-size:12px;letter-spacing:2px;">— no menu —</div>
+        </div>
+        <ul class="feature-list" style="margin-top:8px;">
+          <li><span class="icon">✗</span><span class="crossed">No navigation bar</span></li>
+          <li><span class="icon">✗</span><span class="crossed">No way to jump to sections</span></li>
+          <li><span class="icon">✗</span><span class="crossed">No Book Now button</span></li>
+          <li><span class="icon">✗</span><span class="crossed">Had to scroll endlessly</span></li>
+        </ul>
+      </div>
+      <div class="compare-col">
+        <span class="col-label after">After</span>
+        <div class="compare-box after">
+          <div class="mock-nav">
+            <div class="mock-nav brand">Studio <span>313</span></div>
+            <div class="mock-nav links">
+              <span>SERVICES</span><span>GALLERY</span><span>OUR STYLISTS</span><span>LOCATION</span><span>CONTACT</span>
+            </div>
+            <div class="mock-nav cta">BOOK NOW</div>
+          </div>
+        </div>
+        <ul class="feature-list after" style="margin-top:8px;">
+          <li><span class="icon">✓</span>Sticky nav visible on every scroll</li>
+          <li><span class="icon">✓</span>6 direct links — one click to any section</li>
+          <li><span class="icon">✓</span>Gold "BOOK NOW" button always visible</li>
+          <li><span class="icon">✓</span>Mobile hamburger menu included</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: STYLISTS -->
+<div class="slide" id="slide-3">
+  <div class="wide-content">
+    <div class="slide-eyebrow animate-1">Upgrade #2</div>
+    <div class="slide-heading animate-2">The <em>Stylists</em></div>
+    <div class="compare-row animate-3">
+      <div class="compare-col">
+        <span class="col-label before">Before</span>
+        <div class="compare-box before">
+          <div style="display:flex;gap:16px;align-items:center;">
+            <div style="width:80px;height:80px;background:var(--muted);opacity:0.4;"></div>
+            <div>
+              <div style="font-family:'Cormorant Garamond',serif;font-size:22px;">Taylor</div>
+              <div style="font-size:13px;text-decoration:underline;color:var(--muted);margin-top:4px;">Book Here</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">@TrueCosmetologist</div>
+            </div>
+          </div>
+        </div>
+        <ul class="feature-list" style="margin-top:8px;">
+          <li><span class="icon">✗</span><span class="crossed">Square photo, no styling</span></li>
+          <li><span class="icon">✗</span><span class="crossed">No bio or credentials</span></li>
+          <li><span class="icon">✗</span><span class="crossed">Plain underlined text links</span></li>
+          <li><span class="icon">✗</span><span class="crossed">No visual hierarchy</span></li>
+        </ul>
+      </div>
+      <div class="compare-col">
+        <span class="col-label after">After</span>
+        <div class="compare-box after">
+          <div class="mock-stylist">
+            <div class="mock-avatar">T</div>
+            <div class="stylist-info">
+              <h4>Taylor</h4>
+              <p>Licensed Cosmetologist · Est. 2021</p>
+              <p style="margin-top:4px;font-size:11px;color:rgba(122,111,94,0.8);">Locs · Silk Press · Sew-ins · Color</p>
+            </div>
+            <div class="stylist-btns">
+              <div class="mock-btn-gold">Book</div>
+              <div class="mock-btn-outline">View Site</div>
+            </div>
+          </div>
+          <div class="mock-stylist" style="margin-top:10px;">
+            <div class="mock-avatar" style="background:#2a1f15;">B</div>
+            <div class="stylist-info">
+              <h4>Breya</h4>
+              <p>Hair Stylist · Studio 313</p>
+              <p style="margin-top:4px;font-size:11px;color:rgba(122,111,94,0.8);">Protective Styles · Locs · Natural Hair</p>
+            </div>
+            <div class="stylist-btns">
+              <div class="mock-btn-gold">Book</div>
+              <div class="mock-btn-outline">View Site</div>
+            </div>
+          </div>
+        </div>
+        <ul class="feature-list after" style="margin-top:8px;">
+          <li><span class="icon">✓</span>Real selfie photos in gold-ringed circles</li>
+          <li><span class="icon">✓</span>Bio, credentials, and specialty listed</li>
+          <li><span class="icon">✓</span>Gold "Book" + "View Site" buttons — both clickable</li>
+          <li><span class="icon">✓</span>Both hero + full card versions</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: SERVICES -->
+<div class="slide" id="slide-4">
+  <div class="wide-content">
+    <div class="slide-eyebrow animate-1">Upgrade #3</div>
+    <div class="slide-heading animate-2">The <em>Services</em></div>
+    <div class="compare-row animate-3">
+      <div class="compare-col">
+        <span class="col-label before">Before</span>
+        <div class="compare-box before" style="display:flex;align-items:center;justify-content:center;padding:40px;">
+          <div style="text-align:center;color:var(--muted);">
+            <div style="font-size:32px;margin-bottom:12px;">—</div>
+            <div style="font-size:14px;">No services listed on the website.<br>Clients had to call or DM to ask.</div>
+          </div>
+        </div>
+      </div>
+      <div class="compare-col">
+        <span class="col-label after">After</span>
+        <div class="compare-box after">
+          <div class="tab-pills" style="margin-bottom:14px;">
+            <div class="tab-pill">Locs</div>
+            <div class="tab-pill inactive">Natural Hair</div>
+            <div class="tab-pill inactive">Extensions</div>
+            <div class="tab-pill inactive">Treatments</div>
+            <div class="tab-pill inactive">Consultations</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="mock-card">
+              <div class="card-name">Starter Locs — Coils</div>
+              <div class="card-price">$130 <span style="font-size:11px;color:var(--muted);">· 90 min</span></div>
+              <div class="card-btn">Book Now →</div>
+            </div>
+            <div class="mock-card">
+              <div class="card-name">Loc Retwist</div>
+              <div class="card-price">$85 <span style="font-size:11px;color:var(--muted);">· 90 min</span></div>
+              <div class="card-btn">Book Now →</div>
+            </div>
+          </div>
+        </div>
+        <ul class="feature-list after" style="margin-top:8px;">
+          <li><span class="icon">✓</span>25+ services across 5 tabs</li>
+          <li><span class="icon">✓</span>Every service has price + duration</li>
+          <li><span class="icon">✓</span>"Book Now" opens Square with service pre-selected</li>
+          <li><span class="icon">✓</span>No more guessing what's available</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: GALLERY -->
+<div class="slide" id="slide-5">
+  <div class="wide-content">
+    <div class="slide-eyebrow animate-1">Upgrade #4</div>
+    <div class="slide-heading animate-2">The <em>Gallery</em></div>
+    <div class="compare-row animate-3">
+      <div class="compare-col">
+        <span class="col-label before">Before</span>
+        <div class="compare-box before">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            <div style="width:100%;height:70px;background:rgba(122,111,94,0.2);border-radius:50%;"></div>
+            <div style="width:100%;height:70px;background:rgba(122,111,94,0.15);border-radius:50%;"></div>
+            <div style="width:100%;height:70px;background:rgba(122,111,94,0.25);border-radius:50%;"></div>
+            <div style="width:100%;height:70px;background:rgba(122,111,94,0.1);border-radius:50%;"></div>
+          </div>
+        </div>
+        <ul class="feature-list" style="margin-top:8px;">
+          <li><span class="icon">✗</span><span class="crossed">4 circle photos, randomly sized</span></li>
+          <li><span class="icon">✗</span><span class="crossed">No navigation between photos</span></li>
+          <li><span class="icon">✗</span><span class="crossed">No additional work visible</span></li>
+        </ul>
+      </div>
+      <div class="compare-col">
+        <span class="col-label after">After</span>
+        <div class="compare-box after">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:32px;height:32px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);cursor:pointer;flex-shrink:0;">‹</div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;flex:1;height:90px;overflow:hidden;">
+              <div style="background:#2d1a2e;"></div>
+              <div style="background:#251428;"></div>
+              <div style="background:#321535;"></div>
+              <div style="background:#221030;"></div>
+              <div style="background:#2a1232;"></div>
+            </div>
+            <div style="width:32px;height:32px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);cursor:pointer;flex-shrink:0;">›</div>
+          </div>
+        </div>
+        <ul class="feature-list after" style="margin-top:8px;">
+          <li><span class="icon">✓</span>5 equal-width photos in one clean row</li>
+          <li><span class="icon">✓</span>Left/right arrows to browse more styles</li>
+          <li><span class="icon">✓</span>Additional styles added from partner studio</li>
+          <li><span class="icon">✓</span>Hover zoom effect on each photo</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: ALL LINKS WORK -->
+<div class="slide" id="slide-6">
+  <div style="text-align:center;margin-bottom:28px;" class="animate-1">
+    <div class="slide-eyebrow" style="justify-content:center;margin-bottom:10px;">Upgrade #5</div>
+    <div class="slide-heading">Every Link <em>Goes Somewhere</em></div>
+    <div style="font-size:14px;color:var(--muted);margin-top:8px;">Nothing is dead. Every button is a door.</div>
+  </div>
+  <div class="link-grid animate-2">
+    <div class="link-card">
+      <div class="link-icon">📸</div>
+      <div class="link-title">Instagram</div>
+      <div class="link-desc">@Studio313PHL · Opens the real Instagram profile in a new tab</div>
+      <div class="link-badge">✓ LIVE LINK</div>
+    </div>
+    <div class="link-card">
+      <div class="link-icon">🎵</div>
+      <div class="link-title">TikTok</div>
+      <div class="link-desc">@Studio313PHL · Links directly to TikTok profile</div>
+      <div class="link-badge">✓ LIVE LINK</div>
+    </div>
+    <div class="link-card">
+      <div class="link-icon">📅</div>
+      <div class="link-title">Book Now</div>
+      <div class="link-desc">Opens Square booking with location pre-loaded — just pick a time</div>
+      <div class="link-badge">✓ LIVE LINK</div>
+    </div>
+    <div class="link-card">
+      <div class="link-icon">💈</div>
+      <div class="link-title">Taylor — View Site</div>
+      <div class="link-desc">Links to Square booking page — clients book Taylor directly</div>
+      <div class="link-badge">✓ LIVE LINK</div>
+    </div>
+    <div class="link-card">
+      <div class="link-icon">✂️</div>
+      <div class="link-title">Breya — View Site</div>
+      <div class="link-desc">Links to Square booking page — clients book Breya directly</div>
+      <div class="link-badge">✓ LIVE LINK</div>
+    </div>
+    <div class="link-card">
+      <div class="link-icon">📋</div>
+      <div class="link-title">View Full Menu</div>
+      <div class="link-desc">Links to betruebeauty.org appointments page for extended menu</div>
+      <div class="link-badge">✓ LIVE LINK</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: HOURS & LOCATION -->
+<div class="slide" id="slide-7">
+  <div class="wide-content">
+    <div class="slide-eyebrow animate-1">Upgrade #6</div>
+    <div class="slide-heading animate-2">Hours &amp; <em>Location</em></div>
+    <div class="compare-row animate-3">
+      <div class="compare-col">
+        <span class="col-label before">Before</span>
+        <div class="compare-box before" style="display:flex;align-items:center;justify-content:center;padding:40px;">
+          <div style="text-align:center;color:var(--muted);">
+            <div style="font-size:32px;margin-bottom:12px;">—</div>
+            <div style="font-size:14px;">No hours listed.<br>No directions.<br>Clients had to Google the address.</div>
+          </div>
+        </div>
+      </div>
+      <div class="compare-col">
+        <span class="col-label after">After</span>
+        <div class="compare-box after">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div>
+              <div style="font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:10px;">HOW TO GET THERE</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.7;">Walk up stairs to 3rd level. Turn left — Studio 313 is the door at the end of the hall.</div>
+              <div style="margin-top:12px;display:flex;gap:8px;">
+                <div style="font-size:11px;color:var(--gold);border-bottom:1px solid var(--gold);padding-bottom:3px;cursor:pointer;">From Stairs</div>
+                <div style="font-size:11px;color:var(--muted);cursor:pointer;">From Elevator</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px;color:var(--muted);line-height:2;">
+                <div style="display:flex;justify-content:space-between;"><span>Monday</span><span>Closed</span></div>
+                <div style="display:flex;justify-content:space-between;"><span>Tue–Fri</span><span style="color:var(--gold);">10AM–5PM</span></div>
+                <div style="display:flex;justify-content:space-between;"><span>Saturday</span><span style="color:var(--gold);">9AM–2PM</span></div>
+                <div style="display:flex;justify-content:space-between;"><span>Sunday</span><span>Closed</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ul class="feature-list after" style="margin-top:8px;">
+          <li><span class="icon">✓</span>Step-by-step directions (stairs & elevator)</li>
+          <li><span class="icon">✓</span>Full weekly hours displayed clearly</li>
+          <li><span class="icon">✓</span>Embedded Google Map + Get Directions button</li>
+          <li><span class="icon">✓</span>Phone, email, and parking info all in one place</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: CLOSING -->
+<div class="slide" id="slide-8">
+  <div class="closing">
+    <div class="animate-1" style="margin-bottom:32px;">
+      <div style="width:1px;height:60px;background:linear-gradient(to bottom,transparent,var(--gold));margin:0 auto;"></div>
+    </div>
+    <div class="closing big-quote animate-2">
+      "This is the same Studio 313 you've always loved —<br>just finally dressed the way it <em>deserves to be.</em>"
+    </div>
+    <div class="gold-line animate-3"></div>
+    <div class="animate-4" style="font-family:'Cormorant Garamond',serif;font-size:clamp(36px,5vw,64px);font-weight:300;margin-bottom:16px;">
+      Studio <span style="color:var(--gold);font-style:italic;">313</span>
+    </div>
+    <div class="animate-5 closing sign" style="margin-bottom:24px;">Philadelphia · Germantown Ave · Healthy Hair Starts Here</div>
+    <div class="animate-5" style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="https://shaiguyllc.github.io/studio313-redesign/" target="_blank" style="background:var(--gold);color:#0d0910;padding:14px 32px;font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:600;text-decoration:none;font-family:'Jost',sans-serif;">View Redesign →</a>
+      <a href="https://studio313phl.com" target="_blank" style="border:1px solid var(--border);color:var(--cream);padding:14px 32px;font-size:11px;letter-spacing:3px;text-transform:uppercase;text-decoration:none;font-family:'Jost',sans-serif;">Original Site</a>
+    </div>
+  </div>
+</div>
+
+<!-- DOTS -->
+<div class="dots" id="dots"></div>
+
+<!-- ARROWS -->
+<div class="arrow left" onclick="prevSlide()">‹</div>
+<div class="arrow right" onclick="nextSlide()">›</div>
+
+<script>
+  const totalSlides = 9;
+  let current = 0;
+
+  // Build dots
+  const dotsEl = document.getElementById('dots');
+  for (let i = 0; i < totalSlides; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsEl.appendChild(d);
+  }
+
+  function goTo(n) {
+    document.getElementById('slide-' + current).classList.remove('active');
+    dotsEl.children[current].classList.remove('active');
+    current = Math.max(0, Math.min(n, totalSlides - 1));
+    document.getElementById('slide-' + current).classList.add('active');
+    dotsEl.children[current].classList.add('active');
+    document.getElementById('progress').style.width = ((current + 1) / totalSlides * 100) + '%';
+  }
+
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+  });
+
+  // Init progress
+  document.getElementById('progress').style.width = (1 / totalSlides * 100) + '%';
+
+  // Touch swipe support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) { dx < 0 ? nextSlide() : prevSlide(); }
+  }, { passive: true });
+</script>
+</body>
+</html>
